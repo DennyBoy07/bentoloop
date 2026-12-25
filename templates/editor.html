@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ page.slug }} — BentoLoop{% endblock %}
+{% block content %}
+<h1>Editing /{{ page.slug }}</h1>
+<p>
+  <a href="/{{ page.slug }}" target="_blank">View page ↗</a> ·
+  <a href="/analytics/{{ page.slug }}">Stats</a> ·
+  <a href="/subscribers/{{ page.slug }}">Subscribers</a> ·
+  <a href="/inbox/{{ page.slug }}">Inbox</a> ·
+  <a href="/export/{{ page.slug }}">Export HTML</a> ·
+  <a href="/export/{{ page.slug }}.json">Export JSON</a>
+  <form method="post" action="/editor/{{ page.slug }}/undo" style="display:inline">
+    <button type="submit" {% if versions < 2 %}disabled{% endif %}>↩ Undo ({{ versions }} versions kept)</button>
+  </form>
+</p>
+{% if request.args.get('uploaded') %}
+<p class="ok">Uploaded: <code>{{ request.args.get('uploaded') }}</code> — paste it into an image/PDF tile.</p>
+{% endif %}
+
+<h2>Page settings</h2>
+<form method="post" action="/editor/{{ page.slug }}/settings" class="settings-form">
+  <label>Title <input name="title" value="{{ page.title }}"></label>
+  <label>Bio <input name="bio" value="{{ page.bio }}" size="60"></label>
+  <label>Avatar URL <input name="avatar_url" value="{{ page.avatar_url }}" size="60"></label>
+  <label>Theme
+    <select name="theme">
+      {% for t in themes %}<option {% if t == page.theme %}selected{% endif %}>{{ t }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Custom domain <input name="custom_domain" value="{{ page.custom_domain }}" placeholder="you.example.com"></label>
+  <label>Meta Pixel ID <input name="pixel_id" value="{{ page.pixel_id }}"></label>
+  <label>Google Ads ID <input name="ads_id" value="{{ page.ads_id }}"></label>
+  <label>Search preview
+    <select name="robots">
+      <option value="index" {% if page.robots == 'index' %}selected{% endif %}>Show in search (index)</option>
+      <option value="noindex" {% if page.robots == 'noindex' %}selected{% endif %}>Hide from search (noindex)</option>
+    </select>
+  </label>
+  <label><input type="checkbox" name="published" {% if page.published %}checked{% endif %}> Published (live)</label>
+  <label><input type="checkbox" name="badge" {% if page.badge %}checked{% endif %}> Show “Made with BentoLoop” badge</label>
+  <label><input type="checkbox" name="cookie_banner" {% if page.cookie_banner %}checked{% endif %}> Cookie banner</label>
+  <button type="submit">Save settings</button>
+</form>
+
+<h2>Add a widget</h2>
+<form method="post" action="/editor/{{ page.slug }}/tile/add" id="add-form">
+  <label>Type
+    <select name="type" id="wtype" onchange="showFields(this.value)">
+      {% for key, spec in widgets.items() %}
+      <option value="{{ key }}">{{ spec[0] }} ({{ spec[1] }})</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Size
+    <select name="size">
+      <option value="small">small 1×1</option><option value="wide">wide 2×1</option>
+      <option value="tall">tall 1×2</option><option value="large">large 2×2</option>
+    </select>
+  </label>
+  <div id="add-fields"></div>
+  <button type="submit">Add widget</button>
+</form>
+
+<h2>Upload an image / PDF</h2>
+<form method="post" action="/upload" enctype="multipart/form-data" class="inline-form">
+  <input type="hidden" name="slug" value="{{ page.slug }}">
+  <input type="file" name="file" required>
+  <button type="submit">Upload</button>
+</form>
+
+<h2>Tiles ({{ tiles|length }}) — drag a tile by its header to reorder, or use ↑ ↓</h2>
+{% for t in tiles %}
+<details class="tile-edit" draggable="true" data-tid="{{ t.id }}" data-pos="{{ loop.index0 }}">
+  <summary><b>{{ widgets[t.type][0] }}</b> · {{ t.size }} · {{ t.clicks }} clicks
+    <span class="muted">{{ (t.data.label or t.data.title or t.data.url or t.data.heading or '')[:60] }}</span>
+  </summary>
+  <form method="post" action="/tile/{{ t.id }}/edit">
+    <label>Size
+      <select name="size">
+        {% for s in ['small','wide','tall','large'] %}
+        <option {% if s == t.size %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    {% for name, label, kind in widgets[t.type][2] %}
+      <label>{{ label }}
+        {% if kind == 'textarea' %}
+        <textarea name="f_{{ name }}" rows="3">{{ t.data[name] or '' }}</textarea>
+        {% elif kind.startswith('select:') %}
+        <select name="f_{{ name }}">
+          {% for opt in kind[7:].split(',') %}
+          <option {% if opt == t.data[name] %}selected{% endif %}>{{ opt }}</option>
+          {% endfor %}
+        </select>
+        {% else %}
+        <input name="f_{{ name }}" value="{{ t.data[name] or '' }}" {% if kind == 'url' %}type="url"{% endif %} {% if kind == 'number' %}type="number"{% endif %}>
+        {% endif %}
+      </label>
+    {% endfor %}
+    <button type="submit">Save tile</button>
+  </form>
+  <form method="post" action="/tile/{{ t.id }}/move/up" style="display:inline"><button type="submit">↑</button></form>
+  <form method="post" action="/tile/{{ t.id }}/move/down" style="display:inline"><button type="submit">↓</button></form>
+  {% if t.type == 'rss' %}
+  <form method="post" action="/tile/{{ t.id }}/refresh-rss" style="display:inline"><button type="submit">↻ Refresh feed</button></form>
+  {% endif %}
+  <form method="post" action="/tile/{{ t.id }}/delete" style="display:inline"
+        onsubmit="return confirm('Delete this tile?')"><button type="submit" class="danger">Delete</button></form>
+</details>
+{% else %}
+<p class="muted">No tiles yet — add one above, or use the one-link builder.</p>
+{% endfor %}
+
+<script>
+const FIELDS = {{ widgets|tojson }};
+function fieldInput(name, label, kind) {
+  if (kind === 'textarea') return `<label>${label}<textarea name="f_${name}" rows="3"></textarea></label>`;
+  if (kind.startsWith('select:')) {
+    const opts = kind.slice(7).split(',').map(o => `<option>${o}</option>`).join('');
+    return `<label>${label}<select name="f_${name}">${opts}</select></label>`;
+  }
+  const type = kind === 'url' ? 'url' : kind === 'number' ? 'number' : 'text';
+  return `<label>${label}<input name="f_${name}" type="${type}"></label>`;
+}
+function showFields(wtype) {
+  const spec = FIELDS[wtype];
+  document.getElementById('add-fields').innerHTML =
+    spec[2].map(f => fieldInput(f[0], f[1], f[2])).join('');
+}
+showFields(document.getElementById('wtype').value);
+// HTML5 drag-and-drop reorder: drop a tile onto another to move it there
+let dragId = null;
+document.querySelectorAll('.tile-edit').forEach(el => {
+  el.addEventListener('dragstart', e => { dragId = el.dataset.tid; el.style.opacity = '0.5'; });
+  el.addEventListener('dragend', () => { el.style.opacity = ''; });
+  el.addEventListener('dragover', e => { e.preventDefault(); });
+  el.addEventListener('drop', e => {
+    e.preventDefault();
+    if (dragId && dragId !== el.dataset.tid) {
+      fetch(`/tile/${dragId}/position/${el.dataset.pos}`, {method: 'POST'})
+        .then(() => location.reload());
+    }
+  });
+});
+</script>
+{% endblock %}

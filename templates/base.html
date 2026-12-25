@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<title>{% block title %}BentoLoop{% endblock %}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/static/style.css">
+</head><body>
+<header class="topbar">
+  <a href="/" class="logo">🍱 BentoLoop</a>
+  <nav>
+    <a href="/">Pages</a> · <a href="/builder">One-link builder</a> ·
+    <a href="/import">Import</a> · <a href="/settings">Settings</a>
+  </nav>
+</header>
+<main>{% block content %}{% endblock %}</main>
+<footer><p>Free bento link-in-bio pages — your data stays on your machine.
+No account, no card, no trial.</p></footer>
+</body></html>

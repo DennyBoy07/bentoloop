@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Stats — {{ page.slug }}{% endblock %}
+{% block content %}
+<h1>Stats — /{{ page.slug }}</h1>
+<p><a href="/editor/{{ page.slug }}">← Back to editor</a></p>
+<h2>Last 7 days (Creator window)</h2>
+<p><b>{{ stats7.visits }}</b> visits · <b>{{ stats7.clicks }}</b> clicks · <b>{{ stats7.subscribers }}</b> subscribers</p>
+<h2>All time (Pro window)</h2>
+<p><b>{{ stats_all.visits }}</b> visits · <b>{{ stats_all.clicks }}</b> clicks · <b>{{ stats_all.subscribers }}</b> subscribers</p>
+<h2>Top referrers</h2>
+<ul>{% for r in stats_all.referrers %}<li>{{ r.r }} — {{ r.c }}</li>{% else %}<li class="muted">No visits yet.</li>{% endfor %}</ul>
+<h2>Most-clicked tiles</h2>
+<ul>{% for t in stats_all.top_tiles %}<li>{{ t.type }} (tile {{ t.id }}) — {{ t.clicks }} clicks</li>{% else %}<li class="muted">No clicks yet.</li>{% endfor %}</ul>
+{% endblock %}

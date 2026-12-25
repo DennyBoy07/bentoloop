@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Settings — BentoLoop{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+<form method="post" class="settings-form">
+  <h2>AI builder (optional, BYOK)</h2>
+  <p class="muted">The one-link builder works with no key (local HTML parsing).
+  Add an OpenAI-compatible key to sharpen the bio and theme pick.</p>
+  <label>LLM API key <input name="llm_api_key" value="{{ vals.llm_api_key }}" type="password"></label>
+  <label>LLM API URL <input name="llm_api_url" value="{{ vals.llm_api_url }}" placeholder="https://api.openai.com/v1/chat/completions"></label>
+  <label>LLM model <input name="llm_model" value="{{ vals.llm_model }}" placeholder="gpt-4o-mini"></label>
+  <h2>Limits (free by default — raise them as you like)</h2>
+  <label>Max images per page <input name="max_images" value="{{ vals.max_images }}" placeholder="unlimited"></label>
+  <label>Max video MB <input name="max_video_mb" value="{{ vals.max_video_mb }}" placeholder="unlimited"></label>
+  <label>Max pages <input name="max_pages" value="{{ vals.max_pages }}" placeholder="unlimited"></label>
+  <button type="submit">Save settings</button>
+</form>
+<p class="muted">MCP server: POST JSON-RPC 2.0 to <code>/mcp</code> — tools:
+list_pages, create_page, add_widget, move_widget, set_theme, get_stats, undo.
+Point Claude / ChatGPT / Cursor at this URL as a custom MCP server.</p>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Subscribers — {{ page.slug }}{% endblock %}
+{% block content %}
+<h1>Subscribers — /{{ page.slug }}</h1>
+<p><a href="/editor/{{ page.slug }}">← Back to editor</a> · {{ subs|length }} total</p>
+<ul>{% for s in subs %}<li>{{ s.email }}</li>{% else %}<li class="muted">No subscribers yet.</li>{% endfor %}</ul>
+<p class="muted">Subscriber email addresses are stored locally and never shared.
+The MCP tools cannot read them — same as own.page's safety boundary.</p>
+{% endblock %}

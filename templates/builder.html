@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}One-link builder — BentoLoop{% endblock %}
+{% block content %}
+<h1>Paste one link. Get your page.</h1>
+<p>Drop in your Instagram, Linktree or website link — BentoLoop reads it and
+builds your bento page in seconds. No key needed; a BYOK LLM key in Settings
+sharpens the bio and theme pick.</p>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form method="post" class="builder-form">
+  <input name="url" type="url" placeholder="https://instagram.com/yourname" required size="50">
+  <button type="submit">Build my page</button>
+</form>
+<p class="muted">What it does: reads the page title, description and Open Graph
+image, then turns every link it finds into the right widget — YouTube becomes a
+video player, Spotify becomes a music player, social profiles become social
+cards, Calendly becomes a booking tile.</p>
+{% endblock %}

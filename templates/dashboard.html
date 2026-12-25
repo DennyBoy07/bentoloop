@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Pages — BentoLoop{% endblock %}
+{% block content %}
+<h1>Your pages</h1>
+<p>Paste one link and get a bento page — or build one tile by tile.</p>
+<p><a class="btn" href="/builder">✨ Build from one link</a></p>
+<form method="post" action="/page/new" class="inline-form">
+  <input name="slug" placeholder="username" required>
+  <input name="title" placeholder="Page title">
+  <select name="theme">
+    <option>midnight</option><option>paper</option><option>aurora</option>
+    <option>neon</option><option>obsidian</option><option>forest</option>
+    <option>sunset</option><option>mono</option>
+  </select>
+  <button type="submit">New blank page</button>
+</form>
+{% if pages %}
+<table>
+<tr><th>Page</th><th>Tiles</th><th>Visits</th><th>Clicks</th><th></th></tr>
+{% for p in pages %}
+<tr>
+  <td><b>{{ p.slug }}</b><br><span class="muted">{{ p.title }} · {{ p.theme }}
+    {% if p.published %}· <span class="live">● live</span>{% else %}· draft{% endif %}</span></td>
+  <td>{{ p.tiles }}</td><td>{{ p.stats.visits }}</td><td>{{ p.stats.clicks }}</td>
+  <td>
+    <a href="/{{ p.slug }}">View</a> ·
+    <a href="/editor/{{ p.slug }}">Edit</a> ·
+    <a href="/analytics/{{ p.slug }}">Stats</a> ·
+    <a href="/export/{{ p.slug }}">HTML</a>
+    <form method="post" action="/page/{{ p.slug }}/delete" style="display:inline"
+          onsubmit="return confirm('Delete this page?')">
+      <button type="submit" class="danger">Delete</button>
+    </form>
+  </td>
+</tr>
+{% endfor %}
+</table>
+{% else %}
+<p class="muted">No pages yet — build your first one above.</p>
+{% endif %}
+{% endblock %}

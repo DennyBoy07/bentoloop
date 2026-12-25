@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<title>{{ page.title or page.slug }} — BentoLoop</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% if page.robots == 'noindex' %}<meta name="robots" content="noindex">{% endif %}
+<meta name="description" content="{{ page.bio }}">
+{% if page.pixel_id %}
+<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','{{ page.pixel_id }}');fbq('track','PageView');</script>
+{% endif %}
+{% if page.ads_id %}
+<script async src="https://www.googletagmanager.com/gtag/js?id={{ page.ads_id }}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','{{ page.ads_id }}');</script>
+{% endif %}
+<link rel="stylesheet" href="/static/style.css">
+<style>
+{% if theme == 'midnight' %}:root{--bg:#0b0f1a;--fg:#e8ecf4;--card:#1a2233;--accent:#7c5cff;--on-accent:#fff}
+{% elif theme == 'paper' %}:root{--bg:#f7f3ea;--fg:#1c1a16;--card:#fff;--accent:#b3541e;--on-accent:#fff}
+{% elif theme == 'aurora' %}:root{--bg:#0d1b2a;--fg:#e0fbfc;--card:#1b3a4b;--accent:#3fd68c;--on-accent:#06281a}
+{% elif theme == 'neon' %}:root{--bg:#0a0a0a;--fg:#f5f5f5;--card:#161616;--accent:#39ff6a;--on-accent:#000}
+{% elif theme == 'obsidian' %}:root{--bg:#121212;--fg:#e5e5e5;--card:#1f1f1f;--accent:#e0a458;--on-accent:#121212}
+{% elif theme == 'forest' %}:root{--bg:#0f1f14;--fg:#e6f2e8;--card:#1c3324;--accent:#7fb069;--on-accent:#0f1f14}
+{% elif theme == 'sunset' %}:root{--bg:#2b1a2e;--fg:#ffe8d6;--card:#3d2440;--accent:#ff8c42;--on-accent:#2b1a2e}
+{% elif theme == 'mono' %}:root{--bg:#fff;--fg:#111;--card:#f0f0f0;--accent:#111;--on-accent:#fff}
+{% endif %}
+</style>
+</head>
+<body class="public-page">
+{% if preview %}
+<p class="preview-note">Draft preview — this page is not published yet. Publish it from the editor to go live.</p>
+{% endif %}
+{% if request.args.get('subscribed') %}<p class="ok">Subscribed — welcome aboard!</p>{% endif %}
+{% if request.args.get('sent') %}<p class="ok">Message sent — thanks!</p>{% endif %}
+<header class="page-head">
+  {% if page.avatar_url %}<img class="avatar-lg" src="{{ page.avatar_url }}" alt="">{% endif %}
+  <h1>{{ page.title or page.slug }}</h1>
+  {% if page.bio %}<p class="bio">{{ page.bio }}</p>{% endif %}
+</header>
+<div class="grid">{{ tiles_html|safe }}</div>
+{% if page.badge %}<p class="badge">Made with BentoLoop — free bento pages</p>{% endif %}
+{% if page.cookie_banner %}
+<div class="cookie-banner" id="cookie-banner">
+  This page uses cookies for analytics.
+  <button onclick="document.getElementById('cookie-banner').remove()">Got it</button>
+</div>
+{% endif %}
+<script>
+// click tracking: tiles with data-goto go through /go/<id> so clicks are counted
+document.querySelectorAll('[data-goto]').forEach(el => {
+  el.addEventListener('click', e => {
+    e.preventDefault();
+    fetch(el.dataset.goto, {method: 'GET'}).finally(() => { window.open(el.href, '_blank'); });
+  });
+});
+// countdown tiles
+document.querySelectorAll('.countdown').forEach(el => {
+  const target = new Date(el.dataset.target + 'T00:00:00');
+  const tick = () => {
+    const d = Math.max(0, target - Date.now());
+    const days = Math.floor(d / 86400000), hrs = Math.floor(d % 86400000 / 3600000),
+          min = Math.floor(d % 3600000 / 60000), sec = Math.floor(d % 60000 / 1000);
+    el.textContent = `${days}d ${hrs}h ${min}m ${sec}s`;
+  };
+  tick(); setInterval(tick, 1000);
+});
+</script>
+</body></html>

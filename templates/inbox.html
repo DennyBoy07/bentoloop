@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Inbox — {{ page.slug }}{% endblock %}
+{% block content %}
+<h1>Inbox — /{{ page.slug }}</h1>
+<p><a href="/editor/{{ page.slug }}">← Back to editor</a></p>
+{% for m in messages %}
+<div class="msg"><b>{{ m.name }}</b> &lt;{{ m.email }}&gt;<br>{{ m.message }}</div>
+{% else %}
+<p class="muted">No messages yet — they arrive here when someone uses your contact form.</p>
+{% endfor %}
+{% endblock %}

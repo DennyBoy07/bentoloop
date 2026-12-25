@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Import — BentoLoop{% endblock %}
+{% block content %}
+<h1>Import a page</h1>
+<p>Paste a BentoLoop JSON export, or upload the .json file.</p>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form method="post" enctype="multipart/form-data">
+  <textarea name="json" rows="12" cols="80" placeholder='{"app": "bentoloop", ...}'></textarea><br>
+  <input type="file" name="file">
+  <button type="submit">Import</button>
+</form>
+{% endblock %}
